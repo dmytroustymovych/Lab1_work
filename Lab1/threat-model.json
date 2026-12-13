@@ -1,0 +1,1576 @@
+{
+  "version": "2.6.2",
+  "summary": {
+    "title": "ЛР№1 Устимович Дмитро 5 варіант",
+    "owner": "Устимович",
+    "description": "ЕкоМоніторинг є вебзастосунок на Next.js, у якому оператори міст через браузер переглядають станції моніторингу якості повітря та їхні вимірювання; дані зберігаються у файлах JSON, а станції надсилають телеметрію до застосунку. Модель охоплює вхід оператора, видачу станцій і вимірювань, приймання телеметрії (у реалізації відсутнє, змодельовано за описом системи) і файлове сховище. При цьому фокус буде на вимірювання та параметри вибірки (limit): процес «API вимірювань» і потоки запиту та читання вимірювань; експорт даних у кістяк не входить і розглядається окремо на етапі звіряння.",
+    "id": 0
+  },
+  "detail": {
+    "contributors": [],
+    "diagrams": [
+      {
+        "id": 0,
+        "title": "Потоки даних Еко-Моніторинг",
+        "diagramType": "STRIDE",
+        "placeholder": "New STRIDE diagram description",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "version": "2.6.2",
+        "cells": [
+          {
+            "position": {
+              "x": 130,
+              "y": 140
+            },
+            "size": {
+              "width": 140,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "Оператор (браузер)"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 1,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "4130bb12-46b0-458e-8235-79bbd0b76275"
+                },
+                {
+                  "group": "right",
+                  "id": "c67cb4d3-d6c8-4fda-837e-44c532efd0bb"
+                },
+                {
+                  "group": "bottom",
+                  "id": "58f2006d-a1a7-435c-a3ab-2768cf45bd2e"
+                },
+                {
+                  "group": "left",
+                  "id": "f8dc5900-8efe-4280-99f0-ec59e86db8e4"
+                }
+              ]
+            },
+            "id": "cc60a545-def4-4f4f-9d41-8a993d31f4a6",
+            "data": {
+              "type": "tm.Actor",
+              "name": "Оператор (браузер)",
+              "description": "",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "providesAuthentication": true,
+              "threats": [
+                {
+                  "id": "0a4d4245-c3a0-4c3c-8734-aa641afcb403",
+                  "title": "[КОНФ] Викрадена або підроблена сесійна cookie видає зловмисника за оператора",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Spoofing",
+                  "description": "Після входу сервер ставить cookie session лише з атрибутом Path=/, без HttpOnly, Secure і SameSite. У токені закодовано (не зашифровано) ім'я користувача, роль і строк дії 7 днів. Cookie, отримана скриптом на сторінці, перехоплена в мережі по HTTP або надіслана запитом зі стороннього сайту, дозволяє діяти від імені оператора до закінчення строку.",
+                  "mitigation": "Прапорці HttpOnly, Secure, SameSite=Strict, HTTPS. Залишок: крадіжка токена іншим способом, зокрема скриптом, коли CSP має послаблений script-src.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 8,
+                  "score": "Й2×В3=6"
+                },
+                {
+                  "id": "e886c5c7-62f3-43a2-8436-081f5359db2a",
+                  "title": "[ПРОЄКТ] Дії оператора (перегляд, експорт) не фіксуються, заперечити їх можна без наслідків",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "В інтерфейсі й поведінці застосунку немає жодного журналу дій користувачів: не видно, хто, коли й що переглядав чи експортував. Якщо дані витекли через експорт чи перегляд чужої станції, довести, чия це була дія, неможливо.",
+                  "mitigation": "Журналювання значущих подій (вхід, перегляд, експорт) з часовими мітками й ідентифікатором користувача, зберігання поза досяжністю операторів.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 9,
+                  "score": "Й2×В2=4"
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 5,
+                "repudiation": 5
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 130,
+              "y": 355
+            },
+            "size": {
+              "width": 140,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "Станція моніторингу"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "4130bb12-46b0-458e-8235-79bbd0b76275"
+                },
+                {
+                  "group": "right",
+                  "id": "c67cb4d3-d6c8-4fda-837e-44c532efd0bb"
+                },
+                {
+                  "group": "bottom",
+                  "id": "58f2006d-a1a7-435c-a3ab-2768cf45bd2e"
+                },
+                {
+                  "group": "left",
+                  "id": "f8dc5900-8efe-4280-99f0-ec59e86db8e4"
+                }
+              ]
+            },
+            "id": "73c4fd2e-d626-4640-acd2-3a6cd18b10c0",
+            "data": {
+              "type": "tm.Actor",
+              "name": "Станція моніторингу",
+              "description": "",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "providesAuthentication": false,
+              "threats": [
+                {
+                  "id": "667cdbe0-bc1e-4a9a-af14-71d80d41f9ae",
+                  "title": "[ПРОЄКТ] Підроблені вимірювання приймаються як справжні від станції",
+                  "status": "Open",
+                  "severity": "Critical",
+                  "type": "Spoofing",
+                  "description": "Станція стоїть у публічному місці, а apiKey усіх станцій віддається у списку станцій користувачу з сесією оператора. Механізму, який звіряв би ключ під час надходження даних, у застосунку не видно. Сторонній пристрій, знаючи ідентифікатор станції та ключ, може надсилати довільні показники, і публічний дашборд покаже недостовірну якість повітря.",
+                  "mitigation": "Автентифікація джерела: підпис кожного повідомлення ключем станції, перевірка на сервері, ротація й відкликання ключів, не віддавати apiKey в API. Заголовками й налаштуваннями не усувається, механізму немає.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1,
+                  "score": "Й3×В3=9"
+                },
+                {
+                  "id": "818a9353-55bd-49d4-9716-38d635a6e6b3",
+                  "title": "[ПРОЄКТ] Станція заперечує надсилання аномального показника, довести протилежне нічим",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "Телеметрія не підписується, і журналу приймання в застосунку не видно. Якщо в дашборді з'явиться аномальне значення, неможливо довести, чи надіслала його справжня станція, чи стороння особа. Це ускладнює розслідування збоїв і зловживань.",
+                  "mitigation": "Підпис даних джерелом і журнал приймання з часовими мітками поза досяжністю станції.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 2,
+                  "score": "Й2×В2=4"
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 8,
+                "repudiation": 6
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 480,
+              "y": 50
+            },
+            "size": {
+              "width": 60,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "Автентифікація"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 3,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "d285abd8-0daf-4051-ab60-f2a2a114a5ae"
+                },
+                {
+                  "group": "right",
+                  "id": "b53bc6b4-b139-4b99-a24a-ff284c355a2c"
+                },
+                {
+                  "group": "bottom",
+                  "id": "fc920ab4-6df9-4328-9678-db452636cbc9"
+                },
+                {
+                  "group": "left",
+                  "id": "6a840cfc-27e2-4708-a5b1-0b065f09d72d"
+                }
+              ]
+            },
+            "id": "47b015d9-a0d7-4582-9909-7474c286a9cb",
+            "data": {
+              "type": "tm.Process",
+              "name": "Автентифікація",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": true,
+              "privilegeLevel": "",
+              "threats": [
+                {
+                  "id": "48034ce6-004e-46f9-b1ab-6ecaad90df4c",
+                  "title": "[КОД] Необмежений підбір пароля до облікового запису оператора",
+                  "status": "Open",
+                  "severity": "Critical",
+                  "type": "Spoofing",
+                  "description": "Серія помилкових входів поспіль не призводить ні до блокування, ні до сповільнення: акаунт лишається доступним для наступних спроб. Автоматичний підбір може дати доступ до акаунту оператора чи адміністратора.",
+                  "mitigation": "Обмеження частоти спроб і тимчасове блокування акаунта, відмова від паролів за замовчуванням. Усувається зміною логіки програми.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 10,
+                  "score": "Й3×В3=9\t"
+                },
+                {
+                  "id": "98dd9188-e8ef-4f15-90bb-dca1dd4a89c3",
+                  "title": "[КОНФ] Підроблений токен із роллю admin",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "Роль зберігається всередині токена (role у корисному навантаженні), а читати його вміст може будь-хто. Захист тримається лише на секреті підпису. Якщо секрет відгадуваний або потрапив у код чи репозиторій, зловмисник підпише власний токен із роллю admin.",
+                  "mitigation": "Секрет підпису у змінній середовища, достатньої довжини, відмова старту без нього; роль перевіряти на сервері.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 11,
+                  "score": "Й2×В3=6"
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 4,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 5
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 462,
+              "y": 200
+            },
+            "size": {
+              "width": 60,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "API вимірювань"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 4,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "d285abd8-0daf-4051-ab60-f2a2a114a5ae"
+                },
+                {
+                  "group": "right",
+                  "id": "b53bc6b4-b139-4b99-a24a-ff284c355a2c"
+                },
+                {
+                  "group": "bottom",
+                  "id": "fc920ab4-6df9-4328-9678-db452636cbc9"
+                },
+                {
+                  "group": "left",
+                  "id": "6a840cfc-27e2-4708-a5b1-0b065f09d72d"
+                }
+              ]
+            },
+            "id": "39f86115-30b5-42b2-b871-b81cdd9ad7d8",
+            "data": {
+              "type": "tm.Process",
+              "name": "API вимірювань",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": true,
+              "privilegeLevel": "",
+              "threats": [
+                {
+                  "id": "e2b48c0b-cedd-4c7e-a1a9-53cc750684a7",
+                  "title": "[КОД] Оператор читає дані станцій іншого міста за підміненим ідентифікатором",
+                  "status": "Open",
+                  "severity": "Critical",
+                  "type": "Elevation of privilege",
+                  "description": "Ідентифікатор станції передається в URL і має передбачуваний вигляд (ST-001-ST-005). Сервер віддає дані станції будь-якому користувачу з сесією без перевірки належності: operator_kyiv отримав дані одеської станції, власником якої є інший користувач (ownerUserId відрізняється). Так розкриваються чужі дані й можна перебрати всі станції.",
+                  "mitigation": "Перевірка належності станції користувачеві в обробнику запиту й на рівні доступу до даних, а не лише перевірка наявності сесії.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 12,
+                  "score": "Й3×В3=9"
+                },
+                {
+                  "id": "4a24a280-4d4a-483c-8b4b-c4d402302842",
+                  "title": "[КОД] Відповідь API станцій віддає секретні ключі та внутрішні ідентифікатори",
+                  "status": "Open",
+                  "severity": "Critical",
+                  "type": "Information disclosure",
+                  "description": "У кожному записі станції у відповіді на GET /api/stations повертаються apiKey і ownerUserId, і разом для всіх п'яти станцій. Користувач із сесією оператора отримує ключі станцій, у тому числі чужих. Ці ключі дають матеріал для підміни станції (за загрозой 1).",
+                  "mitigation": "Прибрати apiKey і ownerUserId із відповідей API (повертати лише потрібні поля); ключі ніколи не віддавати клієнту; змінити вже розкриті ключі. Усувається зміною логіки.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 13,
+                  "score": "Й3×В3=9"
+                },
+                {
+                  "id": "ecc8cbb1-ca7f-46c3-bbc7-f47837cbf6b6",
+                  "title": "[КОД] Розмір вибірки задає клієнт, а верхня межа не доведена",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Denial of service",
+                  "description": "Дані вимірювань віддаються лише за наявності параметра limit, значення якого задає клієнт (дашборд сам надсилає limit=100); limit=1 дав один запис, а великі значення віддають усе наявне. На тестових даних (у ST-001 лише два записи) перевірити, чи існує верхня межа, не вдалося. Якщо межі немає, один запит із великим значенням змушує сервер читати й віддавати весь обсяг даних станції, а при зростанні історії вимірювань це вичерпує ресурси.",
+                  "mitigation": "Верхня межа limit, значення за замовчуванням, пагінація, тайм-аут обробки. Усувається зміною логіки.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 14,
+                  "score": "Й3×В2=6"
+                },
+                {
+                  "id": "bff6a251-02c6-4009-b3f6-ee7ddfa75139",
+                  "title": "[КОД] Параметри вибірки від клієнта не перевіряються",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Tampering",
+                  "description": "Некоректне значення limit (наприклад, abc) не відхиляється помилкою, а мовчки дає порожній результат зі статусом 200. Тобто вхідні параметри не валідуються на приймальному боці. Видимих наслідків (збою чи витоку деталей) під час перевірки не виявлено, але відсутність валідації дає можливість подавати довільні значення.",
+                  "mitigation": "Валідація параметрів на сервері (тип, діапазон), відповідь 400 для некоректних значень. Усувається зміною логіки.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 17,
+                  "score": "Й3×В1=3\t"
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 5,
+                "repudiation": 0,
+                "informationDisclosure": 5,
+                "denialOfService": 4,
+                "elevationOfPrivilege": 6
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 480,
+              "y": 345
+            },
+            "size": {
+              "width": 60,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "Приймання телеметрії"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "d285abd8-0daf-4051-ab60-f2a2a114a5ae"
+                },
+                {
+                  "group": "right",
+                  "id": "b53bc6b4-b139-4b99-a24a-ff284c355a2c"
+                },
+                {
+                  "group": "bottom",
+                  "id": "fc920ab4-6df9-4328-9678-db452636cbc9"
+                },
+                {
+                  "group": "left",
+                  "id": "6a840cfc-27e2-4708-a5b1-0b065f09d72d"
+                }
+              ]
+            },
+            "id": "f0b18092-eeb8-44be-877a-eb4fcbfc45a9",
+            "data": {
+              "type": "tm.Process",
+              "name": "Приймання телеметрії",
+              "description": "У реалізації додатку відсутній;\nзмодельовано за описом системи. Процес лишається на діаграмі: у даних станції є секретний\nключ, отже приймання даних задумане, просто не реалізоване.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "",
+              "threats": [
+                {
+                  "id": "b170e4d5-4ec5-4a39-9442-0866b355e352",
+                  "title": "[ПРОЄКТ] Потік запитів від станції вичерпує ресурси приймання",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Denial of service",
+                  "description": "Скомпрометована станція або зловмисник із її ключем може надсилати тисячі запитів на секунду. Обмеження частоти, розміру тіла запиту й черги в описі системи не згадуються, тому приймання даних можна вивести з ладу.",
+                  "mitigation": "Обмеження частоти запитів на станцію, ліміт розміру тіла запиту, тайм-аути, черга приймання.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 3,
+                  "score": "Й3×В2=6\t"
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 8,
+                "elevationOfPrivilege": 0
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 760,
+              "y": 60
+            },
+            "size": {
+              "width": 120,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "Дані користувачів"
+              },
+              "topLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 6,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "2f81d77f-a88e-48b5-840d-d5bae361bac8"
+                },
+                {
+                  "group": "right",
+                  "id": "10c1dad5-47f2-4210-96a1-3db31b6ccdca"
+                },
+                {
+                  "group": "bottom",
+                  "id": "698f3853-02f1-43f9-82c4-ee1e3f56f048"
+                },
+                {
+                  "group": "left",
+                  "id": "fa6b5d74-1f73-4fa3-8583-91518eb2fd93"
+                }
+              ]
+            },
+            "id": "c45b8bce-f5ee-45c5-9eec-0097f522ba3a",
+            "data": {
+              "type": "tm.Store",
+              "name": "Дані користувачів",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isALog": false,
+              "isEncrypted": false,
+              "isSigned": false,
+              "storesCredentials": true,
+              "storesInventory": false,
+              "threats": [
+                {
+                  "id": "14074932-c825-4d85-9c26-6c7488760e3d",
+                  "title": "[КОД] Доступ до файлу користувачів розкриває облікові дані всіх акаунтів",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "Сховище позначене як таке, що зберігає облікові дані, без шифрування. Якщо паролі зберігаються відкритим текстом чи під слабким хешем, будь-який доступ до файлу (резервна копія, читання файлів, машина розробника) одразу дає робочі паролі. Ризик виходить за межі системи, бо ті самі паролі можуть використовуватися в інших сервісах.",
+                  "mitigation": "Зберігати лише хеш, обчислений повільною функцією з сіллю (argon2id), обмежити права доступу до файлу в операційній системі.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 16,
+                  "score": "Й2×В3=6"
+                },
+                {
+                  "id": "29fe0b38-a39f-497b-b2d7-0110b01c17a5",
+                  "title": "[ПРОЄКТ] Пряма зміна файлу користувачів додає акаунт або підвищує роль",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Tampering",
+                  "description": "Якщо файл не має контролю цілісності й доступу, той, хто має доступ до файлової системи, може додати адміністратора чи змінити роль існуючого акаунта.",
+                  "mitigation": "Права доступу до файлу в операційній системі, контроль цілісності, а надалі перенесення в сховище з керуванням доступом.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 18,
+                  "score": "Й1×В3=3\t"
+                }
+              ],
+              "threatFrequency": {
+                "tampering": 4,
+                "repudiation": 0,
+                "informationDisclosure": 4,
+                "denialOfService": 0
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 760,
+              "y": 250
+            },
+            "size": {
+              "width": 120,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "Дані\nвимірювань"
+              },
+              "topLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 7,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "2f81d77f-a88e-48b5-840d-d5bae361bac8"
+                },
+                {
+                  "group": "right",
+                  "id": "10c1dad5-47f2-4210-96a1-3db31b6ccdca"
+                },
+                {
+                  "group": "bottom",
+                  "id": "698f3853-02f1-43f9-82c4-ee1e3f56f048"
+                },
+                {
+                  "group": "left",
+                  "id": "fa6b5d74-1f73-4fa3-8583-91518eb2fd93"
+                }
+              ]
+            },
+            "id": "b093d684-6b2c-4020-b9b1-5f48fdd62e2d",
+            "data": {
+              "type": "tm.Store",
+              "name": "Дані\nвимірювань",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isALog": false,
+              "isEncrypted": false,
+              "isSigned": false,
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threats": [
+                {
+                  "id": "af6d567a-6069-4712-ab17-052495043375",
+                  "title": "[ПРОЄКТ] Пряме редагування measurements.json спотворює історію вимірювань",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Tampering",
+                  "description": "Файл не захищений підписом чи контрольною сумою. Після редагування застосунок покаже змінені показники як справжні, і виявити підміну неможливо.",
+                  "mitigation": "Права доступу до файлу, підпис або контрольні суми записів, а надалі перенесення у сховище з керуванням доступом.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 19,
+                  "score": "Й1×В3=3\t"
+                }
+              ],
+              "threatFrequency": {
+                "tampering": 4,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0
+              }
+            }
+          },
+          {
+            "shape": "trust-boundary-curve",
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Boundary",
+              "name": "Інтернет ↔ застосунок",
+              "description": "",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "crossingFlows": [],
+              "containedElements": []
+            },
+            "labels": [
+              "Інтернет ↔ застосунок"
+            ],
+            "id": "fc222930-b9eb-4a6c-bb0a-aa14ef45eb48",
+            "source": {
+              "x": 390,
+              "y": 0
+            },
+            "target": {
+              "x": 390,
+              "y": 350
+            },
+            "vertices": [
+              {
+                "x": 390,
+                "y": 140
+              },
+              {
+                "x": 393,
+                "y": 190
+              },
+              {
+                "x": 393,
+                "y": 220
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Пошук користувача",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "Пошук користувача"
+            ],
+            "id": "7f912a6d-7489-4632-b82c-2050299c70be",
+            "source": {
+              "cell": "47b015d9-a0d7-4582-9909-7474c286a9cb",
+              "port": "b53bc6b4-b139-4b99-a24a-ff284c355a2c"
+            },
+            "target": {
+              "cell": "c45b8bce-f5ee-45c5-9eec-0097f522ba3a",
+              "port": "fa6b5d74-1f73-4fa3-8583-91518eb2fd93"
+            },
+            "vertices": [
+              {
+                "x": 640,
+                "y": 90
+              }
+            ]
+          },
+          {
+            "shape": "trust-boundary-curve",
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Boundary",
+              "name": "Мережа станцій ↔ застосунок",
+              "description": "",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "crossingFlows": [],
+              "containedElements": []
+            },
+            "labels": [
+              "Мережа станцій ↔ застосунок"
+            ],
+            "id": "fca96e46-bc48-4cb6-b45b-3ae7155bc3a0",
+            "source": {
+              "x": 360,
+              "y": 330
+            },
+            "target": {
+              "x": 370,
+              "y": 480
+            },
+            "vertices": [
+              {
+                "x": 370,
+                "y": 440
+              }
+            ]
+          },
+          {
+            "shape": "trust-boundary-curve",
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Boundary",
+              "name": "Застосунок ↔ файлове сховище",
+              "description": "",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "crossingFlows": [],
+              "containedElements": []
+            },
+            "labels": [
+              "Застосунок ↔ файлове сховище"
+            ],
+            "id": "9aed2c2b-d8ba-47a8-8781-35c257b58f00",
+            "source": {
+              "x": 660,
+              "y": 0
+            },
+            "target": {
+              "x": 660,
+              "y": 350
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Читання вимірювань",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "Читання вимірювань"
+            ],
+            "id": "0e9a40d1-c815-4794-9ec3-6bc4d87d6f58",
+            "source": {
+              "cell": "39f86115-30b5-42b2-b871-b81cdd9ad7d8",
+              "port": "b53bc6b4-b139-4b99-a24a-ff284c355a2c"
+            },
+            "target": {
+              "cell": "b093d684-6b2c-4020-b9b1-5f48fdd62e2d",
+              "port": "fa6b5d74-1f73-4fa3-8583-91518eb2fd93"
+            },
+            "vertices": [
+              {
+                "x": 660,
+                "y": 250
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Запит вимірювань \nіз cookie",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "Запит вимірювань \nіз cookie"
+            ],
+            "id": "52fe719f-df54-415e-84e5-94348bd07670",
+            "source": {
+              "cell": "cc60a545-def4-4f4f-9d41-8a993d31f4a6",
+              "port": "58f2006d-a1a7-435c-a3ab-2768cf45bd2e"
+            },
+            "target": {
+              "cell": "39f86115-30b5-42b2-b871-b81cdd9ad7d8",
+              "port": "6a840cfc-27e2-4708-a5b1-0b065f09d72d"
+            },
+            "vertices": [
+              {
+                "x": 300,
+                "y": 230
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Телеметрія\nстанції",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [
+                {
+                  "id": "624ed635-b65a-4a3e-b28f-86fbec158d05",
+                  "title": "[КОНФ] Показники змінюються на шляху від станції по відкритому каналу",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Потік працює по HTTP без шифрування через публічну мережу. Той, хто контролює вузол на шляху (точку доступу, маршрутизатор), може змінити значення PM2.5 чи NO₂ до потрапляння в сховище. Повідомлення не підписане, тож підміна не залишає слідів.",
+                  "mitigation": "Перенесення потоку на HTTPS (TLS 1.2 і вище, HSTS) закриває зміну даних на шляху. Залишок: підміна самою скомпрометованою станцією, описана окремою загрозою 1.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 4,
+                  "score": "Й2×В3=6\t"
+                }
+              ],
+              "trustBoundaryIds": [],
+              "threatFrequency": {
+                "tampering": 8,
+                "informationDisclosure": 0,
+                "denialOfService": 0
+              }
+            },
+            "labels": [
+              "Телеметрія\nстанції"
+            ],
+            "id": "cec31d24-484e-400d-b4c0-ce0e88b17521",
+            "source": {
+              "cell": "73c4fd2e-d626-4640-acd2-3a6cd18b10c0",
+              "port": "c67cb4d3-d6c8-4fda-837e-44c532efd0bb"
+            },
+            "target": {
+              "cell": "f0b18092-eeb8-44be-877a-eb4fcbfc45a9",
+              "port": "6a840cfc-27e2-4708-a5b1-0b065f09d72d"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Сесійна cookie",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [
+                {
+                  "id": "683af4ee-7ca6-4572-964a-bec0246adcc9",
+                  "title": "[КОНФ] Сесійна cookie перехоплюється під час передачі",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "Cookie передається по HTTP без прапорця Secure. Перехоплений токен дозволяє відтворити сесію без знання пароля протягом 7 днів.",
+                  "mitigation": "HTTPS, Secure для cookie, HSTS, скорочення строку дії токена.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 21,
+                  "score": "Й2×В3=6\t"
+                }
+              ],
+              "trustBoundaryIds": [],
+              "threatFrequency": {
+                "tampering": 0,
+                "informationDisclosure": 3,
+                "denialOfService": 0
+              }
+            },
+            "labels": [
+              "Сесійна cookie"
+            ],
+            "id": "efc8318b-bfe9-4257-b44e-859a616d3bad",
+            "source": {
+              "cell": "47b015d9-a0d7-4582-9909-7474c286a9cb",
+              "port": "fc920ab4-6df9-4328-9678-db452636cbc9"
+            },
+            "target": {
+              "cell": "cc60a545-def4-4f4f-9d41-8a993d31f4a6",
+              "port": "c67cb4d3-d6c8-4fda-837e-44c532efd0bb"
+            },
+            "vertices": [
+              {
+                "x": 360,
+                "y": 140
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Логін і пароль",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [
+                {
+                  "id": "1fc045b2-2391-401d-8c23-11a77bbe3db1",
+                  "title": "[КОНФ] Логін і пароль перехоплюються в мережі",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "Форма входу надсилає облікові дані по HTTP без шифрування через публічну мережу. Спостерігач на шляху (наприклад, у спільній точці доступу) бачить пароль відкритим текстом.",
+                  "mitigation": "Перенесення на HTTPS (TLS 1.2 і вище).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 20,
+                  "score": "Й2×В3=6\t"
+                }
+              ],
+              "trustBoundaryIds": [],
+              "threatFrequency": {
+                "tampering": 0,
+                "informationDisclosure": 3,
+                "denialOfService": 0
+              }
+            },
+            "labels": [
+              "Логін і пароль"
+            ],
+            "id": "3d1955cf-ea9c-4eb3-972e-a86be051fe54",
+            "source": {
+              "cell": "cc60a545-def4-4f4f-9d41-8a993d31f4a6",
+              "port": "4130bb12-46b0-458e-8235-79bbd0b76275"
+            },
+            "target": {
+              "cell": "47b015d9-a0d7-4582-9909-7474c286a9cb",
+              "port": "6a840cfc-27e2-4708-a5b1-0b065f09d72d"
+            },
+            "vertices": [
+              {
+                "x": 300,
+                "y": 110
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "diagramTop": 2,
+    "reviewer": "",
+    "threatTop": 22
+  }
+}

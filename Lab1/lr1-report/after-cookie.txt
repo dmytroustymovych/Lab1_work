@@ -1,0 +1,1 @@
+﻿set-cookie: session=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1LW9wZXJhdG9yLTEiLCJ1c2VybmFtZSI6Im9wZXJhdG9yX2t5aXYiLCJyb2xlIjoib3BlcmF0b3IiLCJpYXQiOjE3OTcxNzUyNDksImV4cCI6MTc5Nzc4MDA0OX0.g1Z1tGu_5oo42ofLspAx_zzWVAscB_O0d1cmCoZoybg; Path=/; Secure; HttpOnly; SameSite=strict

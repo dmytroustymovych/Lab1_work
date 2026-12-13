@@ -1,0 +1,20 @@
+﻿== GET /api/stations
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+content-type: application/json
+== GET /api/stations/ST-001
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+content-type: application/json
+== GET /api/measurements/ST-001?limit=1
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+content-type: application/json
+== GET /api/export
+HTTP/1.1 500 Internal Server Error
+X-Content-Type-Options: nosniff
+content-type: application/json
+== POST /api/auth/login
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+content-type: application/json

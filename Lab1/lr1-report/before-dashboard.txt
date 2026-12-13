@@ -1,0 +1,6 @@
+﻿HTTP/1.1 307 Temporary Redirect
+location: /login
+Date: Sun, 13 Dec 2026 13:22:19 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
